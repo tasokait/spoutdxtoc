@@ -63,6 +63,9 @@ extern "C" {
     bool SpoutDXToCAllowTextureAccess(SPOUTDXTOC_RECEIVER *self);
     bool SpoutDXToCGetFrameCount(SPOUTDXTOC_RECEIVER *self, uint64_t *framecount);
 
+    LUID SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self);
+    LUID SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self);
+
     int SpoutDXToCGetMetaData(SPOUTDXTOC_RECEIVER *self, D3D11_TEXTURE2D_DESC1* metadata);
 
     SPOUTDXTOC_SENDER* SpoutDXToCAddSender(const char* name, unsigned int width, unsigned int height, DXGI_FORMAT format,SPOUTDXTOC_SENDERNAMES* sendernames, uintptr_t* handle);

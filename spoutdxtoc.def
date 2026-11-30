@@ -19,3 +19,5 @@ EXPORTS
     SpoutDXToCGetMetaData
     SpoutDXToCAddSender
     SpoutDXToCFreeSender
+    SpoutDXToCGetLUIDReciever
+    SpoutDXToCGetLUIDSender

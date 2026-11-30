@@ -453,3 +453,31 @@ int __stdcall SpoutDXToCGetMetaData(SPOUTDXTOC_RECEIVER *self, D3D11_TEXTURE2D_D
     sharedTexture1->Release();
     return 0;
 }
+
+LUID __stdcall SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self){
+    assert(self != NULL);
+    IDXGIDevice* dxgiDevice;
+    self->dx.GetDX11Device()->QueryInterface(IID_PPV_ARGS(&dxgiDevice));
+
+    IDXGIAdapter* adapter;
+    dxgiDevice->GetAdapter(&adapter);
+    DXGI_ADAPTER_DESC desc = {};
+    adapter->GetDesc(&desc);
+    free(dxgiDevice);
+    free(adapter);
+    return desc.AdapterLuid;
+}
+
+LUID __stdcall SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self){
+    assert(alt_self != NULL);
+    IDXGIDevice* dxgiDevice;
+    alt_self->dx.GetDX11Device()->QueryInterface(IID_PPV_ARGS(&dxgiDevice));
+
+    IDXGIAdapter* adapter;
+    dxgiDevice->GetAdapter(&adapter);
+    DXGI_ADAPTER_DESC desc = {};
+    adapter->GetDesc(&desc);
+    free(dxgiDevice);
+    free(adapter);
+    return desc.AdapterLuid;
+}
