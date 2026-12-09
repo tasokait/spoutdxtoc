@@ -329,12 +329,15 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
     SharedTextureInfo sinfo;
     if (!self->sendernames.getSharedInfo(self->sendername.c_str(), &sinfo))
         return false;
+    if(!self->frame.IsFrameCountEnabled())
+        self->frame.EnableFrameCount(self->sendername.c_str());
 
     info->shareHandle = sinfo.shareHandle;
     info->width = sinfo.width;
     info->height = sinfo.height;
     info->format = sinfo.format;
     info->usage = sinfo.usage;
+    info->fps = self->frame.GetSenderFps();
     info->changed = false;
 
     if (!(*changexpect) && (self->lastShareHandle != sinfo.shareHandle)) {
