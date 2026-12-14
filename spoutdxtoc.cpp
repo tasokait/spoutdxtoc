@@ -484,3 +484,35 @@ LUID __stdcall SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self){
     free(adapter);
     return desc.AdapterLuid;
 }
+bool __stdcall SpoutDXToCGetReceiverTexture(SPOUTDXTOC_RECEIVER *self, LONG_PTR **hSharedTexture) {
+    assert(self != NULL);
+    bool ret = true;
+
+    EnterCriticalSection(&self->cs);
+
+    if (self->sharedTexture) {
+        SpoutLogError("we should have a shared texture");
+        *hSharedTexture = (LONG_PTR *)self->sharedTexture;
+    } else {
+        ret = false;
+    }
+
+    LeaveCriticalSection(&self->cs);
+    return ret;
+}
+bool __stdcall SpoutDXToCGetSenderTexture(SPOUTDXTOC_SENDER *self, LONG_PTR **hSharedTexture) {
+    assert(self != NULL);
+    bool ret = true;
+
+    EnterCriticalSection(&self->cs);
+
+    if (self->sharedTexture) {
+        SpoutLogError("we should have a shared texture");
+        *hSharedTexture = (LONG_PTR *)self->sharedTexture;
+    } else {
+        ret = false;
+    }
+
+    LeaveCriticalSection(&self->cs);
+    return ret;
+}

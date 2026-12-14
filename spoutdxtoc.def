@@ -21,3 +21,5 @@ EXPORTS
     SpoutDXToCFreeSender
     SpoutDXToCGetLUIDReciever
     SpoutDXToCGetLUIDSender
+    SpoutDXToCGetReceiverTexture
+    SpoutDXToCGetSenderTexture

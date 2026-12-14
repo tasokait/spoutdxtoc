@@ -63,6 +63,8 @@ extern "C" {
     bool SpoutDXToCCheckTextureAccess(SPOUTDXTOC_RECEIVER *self);
     bool SpoutDXToCAllowTextureAccess(SPOUTDXTOC_RECEIVER *self);
     bool SpoutDXToCGetFrameCount(SPOUTDXTOC_RECEIVER *self, uint64_t *framecount);
+    bool SpoutDXToCGetReceiverTexture(SPOUTDXTOC_RECEIVER *self, LONG_PTR **hSharedTexture);
+    bool SpoutDXToCGetSenderTexture(SPOUTDXTOC_SENDER *alt_self, LONG_PTR **hSharedTexture);
 
     LUID SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self);
     LUID SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self);
