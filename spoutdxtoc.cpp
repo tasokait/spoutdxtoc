@@ -442,6 +442,7 @@ SPOUTDXTOC_SENDER* __stdcall SpoutDXToCAddSender(const char* name, unsigned int 
     HANDLE share;
     p->dx.CreateSharedDX11Texture(p->dx.GetDX11Device(), width, height, format, &pSharedTex, share);
     p->pipewire = (uintptr_t)share;
+    p->sharedTexture = pSharedTex;
     *handle = p->pipewire;
     sendernames->sendernames.CreateSender(const_cast<char*>(name), width, height, (HANDLE)p->pipewire, (DWORD)format);
     p->frame.EnableFrameCount(name);
