@@ -516,3 +516,27 @@ bool __stdcall SpoutDXToCGetSenderTexture(SPOUTDXTOC_SENDER *self, LONG_PTR **hS
     LeaveCriticalSection(&self->cs);
     return ret;
 }
+bool __stdcall SpoutDXToCGetReceiverDXDevice(SPOUTDXTOC_RECEIVER *self, ID3D11Device **hDX11Device) {
+    assert(self != NULL);
+
+    if (self->dx_open) {
+        *hDX11Device = self->dx.GetDX11Device();
+
+        if (*hDX11Device != nullptr) {
+            return true;
+        }
+    }
+
+    return false;
+}
+bool __stdcall SpoutDXToCGetSenderDXDevice(SPOUTDXTOC_SENDER *self, ID3D11Device **hDX11Device) {
+    assert(self != NULL);
+
+        *hDX11Device = self->dx.GetDX11Device();
+
+        if (*hDX11Device != nullptr) {
+            return true;
+    }
+
+    return false;
+}

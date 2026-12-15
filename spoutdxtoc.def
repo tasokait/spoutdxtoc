@@ -23,3 +23,5 @@ EXPORTS
     SpoutDXToCGetLUIDSender
     SpoutDXToCGetReceiverTexture
     SpoutDXToCGetSenderTexture
+    SpoutDXToCGetReceiverDXDevice
+    SpoutDXToCGetSenderDXDevice
