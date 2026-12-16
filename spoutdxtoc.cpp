@@ -258,10 +258,7 @@ bool __stdcall SpoutDXToCIsConnected(SPOUTDXTOC_RECEIVER *self) {
     assert(self != NULL);
 
     SharedTextureInfo info;
-    if (!self->sendernames.getSharedInfo(self->sendername.c_str(), &info))
-        return false;
-
-    if (info.width == 0 || info.height == 0 || info.shareHandle == 0)
+    if (!self->sendernames.getSharedInfo(self->sendername.c_str(), &info) || info.width == 0 || info.height == 0 || info.shareHandle == 0)
         return false;
 
     return true;
@@ -331,7 +328,7 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
     assert(info != NULL);
 
     SharedTextureInfo sinfo;
-    if (!self->sendernames.getSharedInfo(self->sendername.c_str(), &sinfo))
+    if (!self->sendernames.getSharedInfo(self->sendername.c_str(), &sinfo) || sinfo.width == 0 || sinfo.height == 0 || sinfo.shareHandle == 0)
         return false;
     if(!self->frame.IsFrameCountEnabled())
         self->frame.EnableFrameCount(self->sendername.c_str());
