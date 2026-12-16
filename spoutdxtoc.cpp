@@ -211,6 +211,7 @@ SPOUTDXTOC_RECEIVER *__stdcall SpoutDXToCAddReceiver(SPOUTDXTOC_RECEIVER *self ,
     p->frame.CreateAccessMutex(SenderName);
     p->frame.EnableFrameCount(SenderName);
     p->dx.OpenDirectX11(self->dx.GetDX11Device());
+    p->dx_open = true;
     return p;
 }
 void __stdcall SpoutDXToCFreeReceiver(SPOUTDXTOC_RECEIVER *self) {
@@ -243,6 +244,9 @@ int __stdcall SpoutDXToCFreeSender(SPOUTDXTOC_SENDER *alt_self, SPOUTDXTOC_SENDE
     //alt_self->dx.;
     sendernames->sendernames.ReleaseSenderName(name);
     alt_self->dx.CloseDirectX11();
+
+    alt_self->frame.CleanupFrameCount();
+    alt_self->frame.CloseAccessMutex();
 
     DeleteCriticalSection(&alt_self->cs);
 
@@ -437,7 +441,6 @@ SPOUTDXTOC_SENDER* __stdcall SpoutDXToCAddSender(const char* name, unsigned int 
             break;
         }
     }
-    p->dx.CreateDX11device();
     ID3D11Texture2D* pSharedTex = nullptr;
     HANDLE share;
     p->dx.CreateSharedDX11Texture(p->dx.GetDX11Device(), width, height, format, &pSharedTex, share);
@@ -467,8 +470,8 @@ LUID __stdcall SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self){
     dxgiDevice->GetAdapter(&adapter);
     DXGI_ADAPTER_DESC desc = {};
     adapter->GetDesc(&desc);
-    free(dxgiDevice);
-    free(adapter);
+    dxgiDevice->Release();
+    adapter->Release();
     return desc.AdapterLuid;
 }
 
@@ -481,8 +484,8 @@ LUID __stdcall SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self){
     dxgiDevice->GetAdapter(&adapter);
     DXGI_ADAPTER_DESC desc = {};
     adapter->GetDesc(&desc);
-    free(dxgiDevice);
-    free(adapter);
+    dxgiDevice->Release();
+    adapter->Release();
     return desc.AdapterLuid;
 }
 bool __stdcall SpoutDXToCGetReceiverTexture(SPOUTDXTOC_RECEIVER *self, LONG_PTR **hSharedTexture) {
