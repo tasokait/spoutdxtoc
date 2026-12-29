@@ -380,7 +380,7 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
     info->height = sinfo.height;
     info->format = sinfo.format;
     info->usage = sinfo.usage;
-    info->fps = self->frame.GetSenderFps();
+    info->fps = (self->frame.GetSenderFrame() > 0) ? self->frame.GetSenderFps() : -1;
     info->changed = false;
 
     if (!(*changexpect) && (self->lastShareHandle != sinfo.shareHandle)) {
