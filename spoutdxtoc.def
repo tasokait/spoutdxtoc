@@ -8,6 +8,7 @@ EXPORTS
     SpoutDXToCGetSenderListSimple
     SpoutDXToCNamelistClear
     SpoutDXToCGetSenderList
+    SpoutDXToCFilterNames
     SpoutDXToCNewReceiver
     SpoutDXToCFreeReceiver
     SpoutDXToCIsConnected

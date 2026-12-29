@@ -132,6 +132,35 @@ void __stdcall SpoutDXToCNamelistClear(SPOUTDXTOC_NAMELIST *namelist) {
     namelist->list = NULL;
 }
 
+void __stdcall SpoutDXToCFilterNames(SPOUTDXTOC_NAMELIST* current, SPOUTDXTOC_NAMELIST* filter_names, bool* filter){
+    assert(current != NULL && filter_names != NULL && filter != NULL);
+    uint32_t reverse_filter_count = 0;
+    for(size_t i = 0; i < current->count; ++i){
+        bool drop = false;
+        for(size_t j = 0; j < filter_names->count; ++j){
+            if((drop = (filter[j] && !std::strcmp(filter_names->list[j], current->list[i])))){
+                free(current->list[i]);
+                break;
+            }
+        }
+        if(!drop)
+            current->list[reverse_filter_count++] = current->list[i];
+    }
+    //the size never changed so don't process further and just return
+    if(current->count == reverse_filter_count)
+        return;
+    current->count = reverse_filter_count;
+    //all of list got removed, so just free the whole list and return it
+    if(!reverse_filter_count){
+        free(current->list);
+        current->list = NULL;
+        return;
+    }
+    char **tmp = (char**)realloc(current->list, reverse_filter_count * sizeof(char *));
+    if(tmp)
+        current->list = tmp;
+}
+
 bool __stdcall SpoutDXToCGetSenderList(SPOUTDXTOC_SENDERNAMES *self,
                                        SPOUTDXTOC_NAMELIST *old_list,
                                        SPOUTDXTOC_NAMELIST *ret_senders,
@@ -278,6 +307,9 @@ static bool InitDXTexture(SPOUTDXTOC_RECEIVER *self, uintptr_t shareHandle) {
         return false;
 
     if (self->dx_open) {
+        //sanity check
+        if(!self->dx.GetDX11Device())
+            return false;
         SpoutLogNotice(
             "Importing texture 0x%lx into existing DX adapter (index=%d)",
             shareHandle, self->lastAdapterId);
@@ -332,7 +364,17 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
         return false;
     if(!self->frame.IsFrameCountEnabled())
         self->frame.EnableFrameCount(self->sendername.c_str());
-
+    if(self->dx_open){
+        if(!self->sharedTexture)
+            return false;
+        D3D11_TEXTURE2D_DESC desc;
+        EnterCriticalSection(&self->cs);
+        self->sharedTexture->GetDesc(&desc);
+        LeaveCriticalSection(&self->cs);
+        //sanity check
+        if(desc.Width != sinfo.width || desc.Height != sinfo.height || desc.Format != sinfo.format)
+            return false;
+    }
     info->shareHandle = sinfo.shareHandle;
     info->width = sinfo.width;
     info->height = sinfo.height;
@@ -346,10 +388,13 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
         // SpoutDXToCUpdateDXTexture() to work around a race
         EnterCriticalSection(&self->cs);
         self->texture_locked = false;
-        InitDXTexture(self, info->shareHandle);
+        bool success = InitDXTexture(self, info->shareHandle);
         LeaveCriticalSection(&self->cs);
-        self->lastShareHandle = 0;
-        info->changed = true;
+        if(success){
+            self->lastShareHandle = 0;
+            info->changed = true;
+        }
+        return success;
     }else if (*changexpect) {
         self->lastShareHandle = sinfo.shareHandle;
         (*changexpect)--;
@@ -418,11 +463,9 @@ bool __stdcall SpoutDXToCGetFrameCount(SPOUTDXTOC_RECEIVER *self,
 }
 
 SPOUTDXTOC_SENDER* __stdcall SpoutDXToCAddSender(const char* name, unsigned int width, unsigned int height, DXGI_FORMAT format,SPOUTDXTOC_SENDERNAMES* sendernames, uintptr_t* handle){
-    //assert(self != NULL);
     SpoutDXToCSender *p = new SpoutDXToCSender();
     InitializeCriticalSection(&p->cs);
 
-    //p->dx.OpenDirectX11(self->dx.GetDX11Device());
     IDXGIAdapter *pAdapter = nullptr;
     const int nAdapters = p->dx.GetNumAdapters();
     for (int i = 0; i < nAdapters; i++) {
@@ -451,39 +494,59 @@ SPOUTDXTOC_SENDER* __stdcall SpoutDXToCAddSender(const char* name, unsigned int 
 
 int __stdcall SpoutDXToCGetMetaData(SPOUTDXTOC_RECEIVER *self, D3D11_TEXTURE2D_DESC1 *metadata){
     assert(self != NULL);
+    EnterCriticalSection(&self->cs);
+    if(!self->sharedTexture){
+        LeaveCriticalSection(&self->cs);
+        return 1;
+    }
     ID3D11Texture2D1 *sharedTexture1;
     self->sharedTexture->QueryInterface(__uuidof(ID3D11Texture2D1), (void**)&sharedTexture1);
     sharedTexture1->GetDesc1(metadata);
     sharedTexture1->Release();
+    LeaveCriticalSection(&self->cs);
     return 0;
 }
 
 LUID __stdcall SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self){
     assert(self != NULL);
     IDXGIDevice* dxgiDevice;
+    ID3D11Device* device = self->dx.GetDX11Device();
+    LUID lu;
+    if(device)
+        return lu;
+    EnterCriticalSection(&self->cs);
     self->dx.GetDX11Device()->QueryInterface(IID_PPV_ARGS(&dxgiDevice));
 
     IDXGIAdapter* adapter;
     dxgiDevice->GetAdapter(&adapter);
     DXGI_ADAPTER_DESC desc = {};
     adapter->GetDesc(&desc);
+    lu = desc.AdapterLuid;
     dxgiDevice->Release();
     adapter->Release();
-    return desc.AdapterLuid;
+    LeaveCriticalSection(&self->cs);
+    return lu;
 }
 
 LUID __stdcall SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self){
     assert(alt_self != NULL);
     IDXGIDevice* dxgiDevice;
+    ID3D11Device* device = alt_self->dx.GetDX11Device();
+    LUID lu;
+    if(device)
+        return lu;
+    EnterCriticalSection(&alt_self->cs);
     alt_self->dx.GetDX11Device()->QueryInterface(IID_PPV_ARGS(&dxgiDevice));
 
     IDXGIAdapter* adapter;
     dxgiDevice->GetAdapter(&adapter);
     DXGI_ADAPTER_DESC desc = {};
     adapter->GetDesc(&desc);
+    lu = desc.AdapterLuid;
     dxgiDevice->Release();
     adapter->Release();
-    return desc.AdapterLuid;
+    LeaveCriticalSection(&alt_self->cs);
+    return lu;
 }
 bool __stdcall SpoutDXToCGetReceiverTexture(SPOUTDXTOC_RECEIVER *self, LONG_PTR **hSharedTexture) {
     assert(self != NULL);
@@ -520,24 +583,21 @@ bool __stdcall SpoutDXToCGetSenderTexture(SPOUTDXTOC_SENDER *self, LONG_PTR **hS
 bool __stdcall SpoutDXToCGetReceiverDXDevice(SPOUTDXTOC_RECEIVER *self, ID3D11Device **hDX11Device) {
     assert(self != NULL);
 
-    if (self->dx_open) {
+    if(self->dx_open)
         *hDX11Device = self->dx.GetDX11Device();
 
-        if (*hDX11Device != nullptr) {
-            return true;
-        }
-    }
+    if(*hDX11Device)
+        return false;
 
-    return false;
+    return true;
 }
 bool __stdcall SpoutDXToCGetSenderDXDevice(SPOUTDXTOC_SENDER *self, ID3D11Device **hDX11Device) {
     assert(self != NULL);
 
-        *hDX11Device = self->dx.GetDX11Device();
+    *hDX11Device = self->dx.GetDX11Device();
 
-        if (*hDX11Device != nullptr) {
-            return true;
-    }
+    if(*hDX11Device)
+        return false;
 
-    return false;
+    return true;
 }

@@ -52,6 +52,7 @@ extern "C" {
                                  SPOUTDXTOC_NAMELIST *ret_senders,
                                  SPOUTDXTOC_NAMELIST *ret_added,
                                  SPOUTDXTOC_NAMELIST *ret_removed);
+    void SpoutDXToCFilterNames(SPOUTDXTOC_NAMELIST* current, SPOUTDXTOC_NAMELIST* filter_names, bool* filter);
 
     SPOUTDXTOC_RECEIVER *SpoutDXToCNewReceiver(const char *SenderName);
     SPOUTDXTOC_RECEIVER *SpoutDXToCAddReceiver(SPOUTDXTOC_RECEIVER *self ,const char *SenderName);
@@ -70,7 +71,6 @@ extern "C" {
 
     LUID SpoutDXToCGetLUIDReciever(SPOUTDXTOC_RECEIVER *self);
     LUID SpoutDXToCGetLUIDSender(SPOUTDXTOC_SENDER *alt_self);
-
     int SpoutDXToCGetMetaData(SPOUTDXTOC_RECEIVER *self, D3D11_TEXTURE2D_DESC1* metadata);
 
     SPOUTDXTOC_SENDER* SpoutDXToCAddSender(const char* name, unsigned int width, unsigned int height, DXGI_FORMAT format,SPOUTDXTOC_SENDERNAMES* sendernames, uintptr_t* handle);
