@@ -97,19 +97,14 @@ static void vec_to_null_term_clist(std::vector<std::string> &vector,
 
 char **__stdcall SpoutDXToCGetSenderListSimple(SPOUTDXTOC_SENDERNAMES *self,
                                                uint32_t *ret_count) {
-    std::vector<std::string> senderlist;
-    char **list = NULL;
-
     assert(self != NULL);
 
-    int nSenders = self->sendernames.GetSenderCount();
-    if (nSenders > 0) {
-        char sendername[256]{};
-        for (int i = 0; i < nSenders; i++) {
-            if (self->sendernames.GetSender(i, sendername))
-                senderlist.push_back(sendername);
-        }
-    }
+    std::vector<std::string> senderlist;
+    char **list = NULL;
+    std::set<std::string> names;
+    senderlist.assign(names.begin(), names.end());
+    if (!self->sendernames.GetSenderNames(&names))
+        return list;
 
     vec_to_null_term_clist(senderlist, &list);
 
@@ -166,8 +161,6 @@ bool __stdcall SpoutDXToCGetSenderList(SPOUTDXTOC_SENDERNAMES *self,
                                        SPOUTDXTOC_NAMELIST *ret_senders,
                                        SPOUTDXTOC_NAMELIST *ret_added,
                                        SPOUTDXTOC_NAMELIST *ret_removed) {
-    std::vector<std::string> senderlist, list, removed;
-
     assert(self != NULL);
 
     if (ret_senders == NULL) {
@@ -179,14 +172,12 @@ bool __stdcall SpoutDXToCGetSenderList(SPOUTDXTOC_SENDERNAMES *self,
         assert(ret_removed == NULL || ret_removed->list == NULL);
     }
 
-    int nSenders = self->sendernames.GetSenderCount();
-    if (nSenders > 0) {
-        char sendername[256]{};
-        for (int i = 0; i < nSenders; i++) {
-            if (self->sendernames.GetSender(i, sendername))
-                list.push_back(sendername);
-        }
-    }
+    std::vector<std::string> senderlist, list, removed;
+    std::set<std::string> names;
+
+    if (!self->sendernames.GetSenderNames(&names))
+        return false;
+    list.assign(names.begin(), names.end());
     senderlist = list;
 
     for (size_t i = 0; i < old_list->count; i++) {
