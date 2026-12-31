@@ -371,7 +371,6 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
     info->height = sinfo.height;
     info->format = sinfo.format;
     info->usage = sinfo.usage;
-    info->fps = (self->frame.GetSenderFrame() > 0) ? self->frame.GetSenderFps() : -1;
     info->changed = false;
 
     if (!(*changexpect) && (self->lastShareHandle != sinfo.shareHandle)) {
@@ -381,6 +380,26 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
         self->texture_locked = false;
         bool success = InitDXTexture(self, info->shareHandle);
         LeaveCriticalSection(&self->cs);
+        self->frame.GetNewFrame();
+        if(self->frame.GetSenderFrame() > 0){
+            //spout really does not report if the sender is holding onto a specific fps, so we test for 2 second, if fps of both seconds are equal, the sender is holding on that fps
+            double fps;
+            time_t start = time(NULL);
+            while(difftime(time(NULL), start) < 1.0){
+                self->frame.GetNewFrame();
+                self->frame.GetSenderFrame();
+                fps = self->frame.GetSenderFps();
+            }
+            double f_fps = fps;
+            start = time(NULL);
+            while(difftime(time(NULL), start) < 1.0){
+                self->frame.GetNewFrame();
+                self->frame.GetSenderFrame();
+                fps = self->frame.GetSenderFps();
+            }
+            info->fps = (f_fps == fps) ? fps : -1;
+        }else
+            info->fps = -1;
         if(success){
             self->lastShareHandle = 0;
             info->changed = true;
