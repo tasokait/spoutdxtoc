@@ -12,6 +12,7 @@ EXPORTS
     SpoutDXToCNewReceiver
     SpoutDXToCFreeReceiver
     SpoutDXToCIsConnected
+    SpoutDXToCHoldingOn
     SpoutDXToCGetSenderInfo
     SpoutDXToCUpdateDXTexture
     SpoutDXToCCheckTextureAccess

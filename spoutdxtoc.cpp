@@ -346,6 +346,10 @@ static bool InitDXTexture(SPOUTDXTOC_RECEIVER *self, uintptr_t shareHandle) {
     return false;
 }
 
+void __stdcall SpoutDXToCHoldingOn(SPOUTDXTOC_RECEIVER *self ,double fps){
+    self->frame.HoldFps(fps);
+}
+
 bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SENDERINFO *info, int *changexpect) {
     assert(self != NULL);
     assert(info != NULL);
