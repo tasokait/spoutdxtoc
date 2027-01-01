@@ -58,7 +58,8 @@ extern "C" {
     SPOUTDXTOC_RECEIVER *SpoutDXToCAddReceiver(SPOUTDXTOC_RECEIVER *self ,const char *SenderName);
     void SpoutDXToCFreeReceiver(SPOUTDXTOC_RECEIVER *self);
     bool SpoutDXToCIsConnected(SPOUTDXTOC_RECEIVER *self);
-    void SpoutDXToCHoldingOn(SPOUTDXTOC_RECEIVER *self ,double fps);
+    void SpoutDXToCHoldingOnReceiver(SPOUTDXTOC_RECEIVER *self ,double fps);
+    void SpoutDXToCHoldingOnSender(SPOUTDXTOC_SENDER *alt_self ,double fps);
     bool SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SENDERINFO *info, int *changexpect);
     bool SpoutDXToCUpdateDXTexture(SPOUTDXTOC_RECEIVER *self,
                                    SPOUTDXTOC_SENDERINFO *info);

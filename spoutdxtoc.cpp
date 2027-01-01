@@ -346,10 +346,12 @@ static bool InitDXTexture(SPOUTDXTOC_RECEIVER *self, uintptr_t shareHandle) {
     return false;
 }
 
-void __stdcall SpoutDXToCHoldingOn(SPOUTDXTOC_RECEIVER *self ,double fps){
+void __stdcall SpoutDXToCHoldingOnReceiver(SPOUTDXTOC_RECEIVER *self ,double fps){
     self->frame.HoldFps(fps);
 }
-
+void __stdcall SpoutDXToCHoldingOnSender(SPOUTDXTOC_SENDER *alt_self ,double fps){
+    alt_self->frame.HoldFps(fps);
+}
 bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SENDERINFO *info, int *changexpect) {
     assert(self != NULL);
     assert(info != NULL);
@@ -385,7 +387,7 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
         bool success = InitDXTexture(self, info->shareHandle);
         LeaveCriticalSection(&self->cs);
         self->frame.GetNewFrame();
-        if(self->frame.GetSenderFrame() > 0){
+        if(self->frame.GetSenderFrame() > 0 && !info->fps){
             //spout really does not report if the sender is holding onto a specific fps, so we test for 2 second, if fps of both seconds are equal, the sender is holding on that fps
             double fps;
             time_t start = time(NULL);
@@ -402,7 +404,7 @@ bool __stdcall SpoutDXToCGetSenderInfo(SPOUTDXTOC_RECEIVER *self, SPOUTDXTOC_SEN
                 fps = self->frame.GetSenderFps();
             }
             info->fps = (f_fps == fps) ? fps : -1;
-        }else
+        }else if(!info->fps)
             info->fps = -1;
         if(success){
             self->lastShareHandle = 0;
@@ -597,20 +599,19 @@ bool __stdcall SpoutDXToCGetSenderTexture(SPOUTDXTOC_SENDER *self, LONG_PTR **hS
 bool __stdcall SpoutDXToCGetReceiverDXDevice(SPOUTDXTOC_RECEIVER *self, ID3D11Device **hDX11Device) {
     assert(self != NULL);
 
-    if(self->dx_open)
+    if(self->dx_open){
         *hDX11Device = self->dx.GetDX11Device();
+        return true;
+    }
 
-    if(*hDX11Device)
-        return false;
-
-    return true;
+    return false;
 }
 bool __stdcall SpoutDXToCGetSenderDXDevice(SPOUTDXTOC_SENDER *self, ID3D11Device **hDX11Device) {
     assert(self != NULL);
 
     *hDX11Device = self->dx.GetDX11Device();
 
-    if(*hDX11Device)
+    if(!*hDX11Device)
         return false;
 
     return true;
